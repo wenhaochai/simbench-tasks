@@ -21,7 +21,9 @@ The error is the mean distance that the pixels of the simulated silhouette must 
 
 Each agent works alone in a sandbox without a network or a GPU, for at most 2 hours and $10, with numpy, scipy, OpenCV and MuJoCo. Its prompt is:
 
-> Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions.
+> Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions. You have 2 hours, until HH:MM UTC by the clock of `date`, and $10 of model cost. When either runs out you are stopped at once, and /work/submission is tested as it is at that moment.
+
+The last two sentences were added on 2026-12-23. The runs `*3-opus56` and `*3-haiku55` of `pusht`, `block` and `pot`, `block3-sonnet56` and the runs with one development video did not have them. Two of those early runs reached the limit in the middle of their work (`pusht3-sonnet56-cut`, `pot3-sonnet56-cut`); they are kept here, and both are run again with the full prompt.
 
 ## Source videos
 
