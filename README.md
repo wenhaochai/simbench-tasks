@@ -1,0 +1,36 @@
+# SimBench: Simulators Written by Agents from Robot Videos
+
+An agent gets one real video of a robot scene, with the recorded motion of the robot, and writes a program that simulates the scene. The program then gets the first frame and the robot motion of a second real video of the same scene, which the agent has not seen, and must reproduce how the object moves.
+
+Results, figures and videos: https://wenhaochai.com/exps/simbench.html
+
+## Contents
+
+- `tasks/`: what the agent reads, one file per task.
+- `score.py`: the error of a predicted silhouette against the real one, in pixels.
+- `run_cases.py`: runs a simulator in a sandbox on a folder of recordings and scores it.
+- `runs/`: the simulators as the agents handed them in, one folder per run, each with the agent's own `NOTES.md`.
+
+The inputs and the measured silhouettes of the acceptance videos are not in this repository, because future agents are tested on them.
+
+## Score
+
+The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error divided by the error of an object that never moves. A perfect copy scores 1.
+
+## Runs
+
+Each agent works alone in a sandbox without a network or a GPU, for at most 2 hours and $10, with numpy, scipy, OpenCV and MuJoCo. Its prompt is:
+
+> Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions.
+
+## Source videos
+
+| Task | Dataset on Hugging Face | License |
+|---|---|---|
+| `pusht1` | `lerobot/columbia_cairlab_pusht_real` | MIT |
+| `block1`, `pot1` | `lerobot/ucsd_pick_and_place_dataset` | MIT |
+| `towel1` | `Dimios45/yam_towel_fold` | Apache-2.0 |
+| `rope1` | `356c/so100_rope_reposition_1` | Apache-2.0 |
+| `peas1` | `rtrtwrw/granular-material-pour-pea-sweep` | Apache-2.0 |
+
+`runs/pusht1-opus56/plate.png` is a still image of the empty table, made by the agent from its development video.
