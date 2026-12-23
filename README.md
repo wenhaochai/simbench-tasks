@@ -32,5 +32,15 @@ Each agent works alone in a sandbox without a network or a GPU, for at most 2 ho
 | `towel` | `Dimios45/yam_towel_fold` | Apache-2.0 |
 | `rope` | `356c/so100_rope_reposition_1` | Apache-2.0 |
 | `peas` | `rtrtwrw/granular-material-pour-pea-sweep` | Apache-2.0 |
+| `beads` | `Anlorla/sweep_to_CE_2_binmask_nolanguage_lerobot30` | Apache-2.0 |
+| `toss` | `lirislab/so100_throw_red_cube` | Apache-2.0 |
+| `band` | `roboseasylabs/hang_the_rubber_band` | Apache-2.0 |
+| `carton` | `arclabmit/lx7r_flip_cube_dataset` | Apache-2.0 |
+| `racket` | `RoboCOIN/Airbot_MMK2_move_tennis_racket_ball` | Apache-2.0 |
+| `mug` | `khoviadin/hang_mug_on_wooden_hanger` | Apache-2.0 |
+| `stackcups` | `renesas-rdk/pyramid_cup_stack` | Apache-2.0 |
+| `teabox` | `Beegbrain/moss_open_drawer_teabox` | Apache-2.0 |
+| `micro` | `RoboCOIN/AI2_Alphabot_2_open_microwave` | Apache-2.0 |
+| `foam` | `yunshuang/bimanual-widowxai-flip-box` | Apache-2.0 |
 
 `plate.png` in the Push-T runs is a still image of the empty table, made by the agent from its development video.
