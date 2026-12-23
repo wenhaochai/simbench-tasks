@@ -1,6 +1,6 @@
 # SimBench: Simulators Written by Agents from Robot Videos
 
-An agent gets three real videos of a robot scene, with the recorded motion of the robot, and writes a program that simulates the scene. The program then gets the first frame and the robot motion of three other real videos of the same scene, which the agent has not seen, and must reproduce how the object moves. The object may move only through simulated forces.
+An agent gets three real videos of a robot scene, with the recorded motion of the robot, and writes a program that simulates the scene. The program then gets the first frame and the robot motion of other real videos of the same scene, 5 to 102 per task, which the agent has not seen, and must reproduce how the object moves. The object may move only through simulated forces.
 
 Results, figures and videos: https://wenhaochai.com/exps/simbench.html
 
@@ -15,7 +15,9 @@ The inputs and the measured silhouettes of the acceptance videos are not in this
 
 ## Score
 
-The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error divided by the error of an object that never moves. A perfect copy scores 1.
+The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1.
+
+Until 2026-12-23 10:50 ET the score used three of the acceptance videos, and the task texts still say so. Three videos are too few to rank the models, so the score now uses all of them. The task texts stay as they are, so that all agents read the same text.
 
 ## Runs
 
