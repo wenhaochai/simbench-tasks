@@ -15,7 +15,7 @@ The inputs and the measured silhouettes of the acceptance videos are not in this
 
 ## Score
 
-The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1.
+The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1. A program that breaks the physics rule of the task text fails and scores 0; the experiment record still lists the skill that we measured.
 
 Until 2026-12-23 10:50 ET the score used three of the acceptance videos, and the task texts still say so. Three videos are too few to rank the models, so the score now uses all of them. The task texts stay as they are, so that all agents read the same text.
 
