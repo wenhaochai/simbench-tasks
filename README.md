@@ -47,4 +47,4 @@ The last two sentences were added on 2026-12-23. The runs `*3-opus56` and `*3-ha
 | `micro` | `RoboCOIN/AI2_Alphabot_2_open_microwave` | Apache-2.0 |
 | `foam` | `yunshuang/bimanual-widowxai-flip-box` | Apache-2.0 |
 
-`plate.png` in the Push-T runs is a still image of the empty table, made by the agent from its development video.
+`plate.png` in the Push-T runs and `background.png` in `foam3-opus56` are still images of the empty scene, made by the agents from the development videos.
