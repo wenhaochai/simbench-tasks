@@ -1,16 +1,21 @@
 """python run_cases.py SUBMISSION_DIR PACK OUT [N]   (needs bubblewrap; call it with the python of a virtual environment that has numpy, scipy, opencv, mujoco, imageio-ffmpeg)
 PACK/<case>/in is the input of a simulator and PACK/<case>/truth.npz the real silhouettes; PACK/../limit holds the time limit in s (60 if there is none).
 Runs `python sim.py IN OUT` for each case in a sandbox (no network, own PID namespace, sees only the submission and the case input), then scores."""
-import sys,os,json,shutil,subprocess,time,numpy as np; from multiprocessing import Pool; from score import error
+import sys,os,json,resource,shutil,subprocess,time,numpy as np; from multiprocessing import Pool; from score import error
 S,P,O=[os.path.abspath(x) for x in sys.argv[1:4]]; E=os.path.realpath(sys.prefix); PY=os.path.realpath(sys.base_prefix); ro=lambda a,b=None:['--ro-bind',a,b or a]
-def box(sub,i,o,args,t=60):
+def box(sub,i,o,args,t=60,cpu=None):
     c=['bwrap','--unshare-all','--die-with-parent','--new-session','--clearenv',*ro('/usr'),'--symlink','usr/bin','/bin','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',*ro('/etc/alternatives'),*ro('/etc/ld.so.cache'),*ro('/etc/fonts'),'--proc','/proc','--dev','/dev','--tmpfs','/tmp',*ro(PY),*ro(E),*ro(sub,'/sub'),*ro(i,'/in'),'--bind',o,'/out','--setenv','HOME','/tmp','--setenv','PATH',f'{E}/bin:/usr/bin:/bin','--setenv','OMP_NUM_THREADS','1','--setenv','OPENBLAS_NUM_THREADS','1','--setenv','MUJOCO_GL','egl','--chdir','/sub',f'{E}/bin/python','sim.py','/in','/out',*args]
-    try: r=subprocess.run(c,capture_output=True,text=True,timeout=t); return r.returncode,r.stderr[-400:]
+    try: r=subprocess.run(c,capture_output=True,text=True,timeout=t,preexec_fn=cpu and (lambda:resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu)))); return r.returncode,r.stderr[-400:]
     except subprocess.TimeoutExpired: return 124,'timeout'
 LIM=int(open(P+'/../limit').read()) if os.path.exists(P+'/../limit') else 60
 def job(n):
     o=f'{O}/{n}'; os.makedirs(o,exist_ok=True); t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)
     if rc==-9: t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)   # killed from outside (the machine, not the time limit, which gives 124): once more
+    if rc==124:   # over the limit on the clock, perhaps because the machine is busy: once more, the limit now counts processor time
+        t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],5*LIM,LIM); print(n,f'ran again: exit {rc} after {time.time()-t:.0f} s on the clock',flush=True)
+        if rc:
+            er='over the time limit: '+er
+            if os.path.exists(f'{o}/masks.npz'): os.remove(f'{o}/masks.npz')
     dt=time.time()-t; R=np.load(f'{P}/{n}/truth.npz'); r={'case':n,'rc':rc,'s':round(dt,1),'err':{},'still':{}}
     for k in R.files:
         T=R[k]; r['still'][k]=float(np.nanmean(error(np.repeat(T[:1],len(T),0),T)))
