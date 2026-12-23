@@ -7,7 +7,7 @@ def box(sub,i,o,args,t=60,cpu=None):
     c=['bwrap','--unshare-all','--die-with-parent','--new-session','--clearenv',*ro('/usr'),'--symlink','usr/bin','/bin','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',*ro('/etc/alternatives'),*ro('/etc/ld.so.cache'),*ro('/etc/fonts'),'--proc','/proc','--dev','/dev','--tmpfs','/tmp',*ro(PY),*ro(E),*ro(sub,'/sub'),*ro(i,'/in'),'--bind',o,'/out','--setenv','HOME','/tmp','--setenv','PATH',f'{E}/bin:/usr/bin:/bin','--setenv','OMP_NUM_THREADS','1','--setenv','OPENBLAS_NUM_THREADS','1','--setenv','MUJOCO_GL','egl','--chdir','/sub',f'{E}/bin/python','sim.py','/in','/out',*args]
     try: r=subprocess.run(c,capture_output=True,text=True,timeout=t,preexec_fn=cpu and (lambda:resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu)))); return r.returncode,r.stderr[-400:]
     except subprocess.TimeoutExpired: return 124,'timeout'
-LIM=int(open(P+'/../limit').read()) if os.path.exists(P+'/../limit') else 60
+LIM=next((int(open(P+q).read()) for q in ('/../limit','/../../limit') if os.path.exists(P+q)),60)   # hidden and more lie beside `limit`, task/dev one level lower
 def job(n):
     o=f'{O}/{n}'; os.makedirs(o,exist_ok=True); t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)
     if rc==-9: t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)   # killed from outside (the machine, not the time limit, which gives 124): once more
