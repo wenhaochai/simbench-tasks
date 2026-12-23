@@ -9,7 +9,7 @@ Results, figures and videos: https://wenhaochai.com/exps/simbench.html
 - `tasks/`: what the agent reads, one file per task. `tasks/one-video/` holds the texts of the first runs, which had one development video and no physics rule.
 - `score.py`: the error of a predicted silhouette against the real one, in pixels.
 - `run_cases.py`: runs a simulator in a sandbox on a folder of recordings and scores it.
-- `runs/`: the simulators as the agents handed them in, one folder per run, each with the agent's own `NOTES.md`. The digit in the name is the number of development videos.
+- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). The digit in the name is the number of development videos.
 
 The inputs and the measured silhouettes of the acceptance videos are not in this repository, because future agents are tested on them.
 
