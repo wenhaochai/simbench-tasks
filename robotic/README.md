@@ -1,8 +1,8 @@
-# VisionTuringTest, robotic track
+# VisualTuringTest, robotic track
 
 An agent gets three real videos of a robot scene, with the recorded motion of the robot, and writes a program that simulates the scene. The program then gets the first frame and the robot motion of other real videos of the same scene, 5 to 102 per task, which the agent has not seen, and must reproduce how the object moves. The object may move only through simulated forces.
 
-Results, figures and videos: https://wenhaochai.com/exps/vision-turing-test.html#robotic. Until 2026-12-23 this track was called SimBench.
+Results, figures and videos: https://wenhaochai.com/exps/visual-turing-test.html#robotic. Until 2026-12-23 this track was called SimBench.
 
 ## Contents
 
@@ -13,14 +13,14 @@ Results, figures and videos: https://wenhaochai.com/exps/vision-turing-test.html
 
 ## Data
 
-The release [`robotic-v1`](https://github.com/wenhaochai/vision-turing-test/releases/tag/robotic-v1) holds one zip per task: `dev/1` to `dev/3` are the development recordings that the agent gets, and `test/EPISODE` are all acceptance recordings (340 in the 16 tasks), named by their episode in the source dataset.
+The release [`robotic-v1`](https://github.com/wenhaochai/visual-turing-test/releases/tag/robotic-v1) holds one zip per task: `dev/1` to `dev/3` are the development recordings that the agent gets, and `test/EPISODE` are all acceptance recordings (340 in the 16 tasks), named by their episode in the source dataset.
 
 - `in/`: what the program gets, the first frame, the mask of the object in it and `robot.npz`, the recorded robot motion.
 - `truth.npz`: the measured silhouette of the object in every frame. `scale.npz` (peas): the mass in the tray in grams.
 - `video.mp4`: the recording, for the development recordings and the three acceptance recordings per task that we render. The others are in the source dataset.
 
 ```
-gh release download robotic-v1 -R wenhaochai/vision-turing-test -p towel.zip && unzip towel.zip
+gh release download robotic-v1 -R wenhaochai/visual-turing-test -p towel.zip && unzip towel.zip
 python robotic/run_cases.py robotic/runs/towel3-opus56 towel/test out
 ```
 

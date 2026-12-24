@@ -1,4 +1,4 @@
-# VisionTuringTest: video track
+# VisualTuringTest: video track
 
 An agent gets a text and writes code that renders a film. People see the film beside the real clip of 5 seconds and choose the real one. The score is the share of choices that fall on the rendered film: at 50% people cannot tell the two apart.
 

@@ -1,4 +1,4 @@
-# VisionTuringTest: image track
+# VisualTuringTest: image track
 
 An agent gets a text and writes code that renders a picture. People see the picture beside the real photograph and choose the real one. The score is the share of choices that fall on the render: at 50% people cannot tell the two apart.
 
