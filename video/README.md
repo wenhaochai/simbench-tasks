@@ -1,6 +1,6 @@
 # VisualTuringTest: video track
 
-An agent gets a text and writes code that renders a film. People see the film beside the real clip of 5 seconds and choose the real one. The score is the share of choices that fall on the rendered film: at 50% people cannot tell the two apart.
+An agent gets a text and writes code that renders a film. One judge, the author of the benchmark, sees the film and the real clip of 5 seconds together, without labels, and chooses the real one. A question is passed when the judge chooses the rendered film.
 
 - `prompts/`: the full prompt of each question, rules included.
 - `RULES.md`: the rules alone. `RULES_rebuild.md`: the rules of `3_talk`, where the agent gets the real clip itself and rebuilds it.

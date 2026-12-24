@@ -1,6 +1,6 @@
 # VisualTuringTest: image track
 
-An agent gets a text and writes code that renders a picture. People see the picture beside the real photograph and choose the real one. The score is the share of choices that fall on the render: at 50% people cannot tell the two apart.
+An agent gets a text and writes code that renders a picture. One judge, the author of the benchmark, sees the picture and the real photograph together, without labels, and chooses the real one. A question is passed when the judge chooses the render.
 
 - `prompts/`: the full prompt of each question, rules included.
 - `RULES.md`: the rules alone. `RULES_rebuild.md`: the rules of `img4_portrait`, where the agent gets the real photograph itself and rebuilds it.
