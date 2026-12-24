@@ -1,0 +1,11 @@
+# Two-arm towel simulator
+
+**Registration.** I fitted the serial YAM link dimensions and joint signs to the recorded joints and hand positions. Using wrist LEDs, camera cases and fingertips in the development videos, I estimated both base poses, a perspective camera with radial distortion, a 0.3-frame encoder/video offset and gripper geometry. Coordinates are in millimetres, with the table at zero. I back-project the first mask onto the rest plane, estimate the fabric axes and corners, resample the boundary and interpolate the interior as a Coons patch. This 47 × 35 grid starts at rest and defines the rest lengths.
+
+**Dynamics.** `cloth.cpp` uses position-based impulses, 52 substeps per frame and five solver iterations per substep. Forces include gravity, drag, internal damping, stretch and shear along the grid and diagonals, and bending from changes of yarn tangent. A spatial hash finds self-contacts. Table and interlayer friction oppose relative slip, bounded by the normal impulse times a friction coefficient.
+
+The encoders move only the robot. Each fingertip is a compliant, self-levelling shoe with downward travel limited by the table. Gripper opening sets the jaw separation. The pile compresses against the rubber faces and stiffens under opposing contact pressures. Coulomb friction at each face can resist slip only while pressure lasts. There is no persistent grasp state, pinning, target fold, retry or trajectory correction. I tuned pad offsets, friction, stiffness, damping and discretization on the three development folds and tested missed contacts and frictionless jaws separately.
+
+**Imaging.** Both views and the visible-cloth masks use one simulated trajectory and a CPU triangle z-buffer. The articulated robot, wrist cameras and cables are procedural. The cloth texture and original-view table appearance come from the input image. Lighting uses a filtered shadow map. C++ sources and shared libraries are included; `solver.py` can also build in temporary storage.
+
+**Limitations.** Only the pads collide with the towel. The coarse textile model can miss thin contacts, interpenetrate locally or retain stiff creases. Free corners sometimes trail too low during the lift. Initial wrinkles, cable sag, occlusions and shadows are approximate. Small pickup changes can affect slip and the final fold.

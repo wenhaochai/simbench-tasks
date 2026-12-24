@@ -9,7 +9,7 @@ Results, figures and videos: https://wenhaochai.com/exps/visual-turing-test.html
 - `tasks/`: what the agent reads, one file per task. `tasks/one-video/` holds the texts of the first runs, which had one development video and no physics rule.
 - `score.py`: the error of a predicted silhouette against the real one, in pixels.
 - `run_cases.py`: runs a simulator in a sandbox (bubblewrap) on a folder of recordings and scores it.
-- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). The digit in the name is the number of development videos.
+- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). The digit in the name is the number of development videos. The names of the second round end in `-max`, or in `-astra63` and `-astra63-r2` for Astra 6.3.
 
 ## Data
 
@@ -28,17 +28,23 @@ The acceptance recordings are public since 2026-12-23. An agent that is tested m
 
 ## Score
 
-The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1. A program that breaks the physics rule of the task text fails and scores 0; the experiment record still lists the skill that we measured.
+The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1. A program that breaks the physics rule of the task text fails and scores 0; the experiment record still lists the skill that we measured. A task is passed when its skill is at least 0.95, so when the error is at most 5% of the error of an object that never moves.
 
 Until 2026-12-23 10:50 ET the score used three of the acceptance videos, and the task texts still say so. Three videos are too few to rank the models, so the score now uses all of them. The task texts stay as they are, so that all agents read the same text.
 
 ## Runs
 
-Each agent works alone in a sandbox without a network or a GPU, for at most 2 hours and $10, with numpy, scipy, OpenCV and MuJoCo. Its prompt is:
+Each agent works alone in a sandbox without a network or a GPU, with numpy, scipy, OpenCV and MuJoCo. All models, Astra 6.3 included, use the same agent program, Claude Code.
+
+**Second round (2026-12-24, the main result).** Effort max for every model, 2 hours, no cost limit. The runs are added here as they finish. Six tasks of Astra 6.3 (`pusht`, `block`, `pot`, `towel`, `rope`, `peas`) count with their run `-r2`: in the run before, our program showed the agent a wrong cost, about four times too high, and the agent stopped early.
+
+**First round (2026-12-23).** The default effort of the agent program (medium for Claude Opus 5.6), 2 hours and $10. The limit of $10 cut three runs of Claude Opus 5.6: `towel3`, `band3` and `racket3`.
+
+The prompt of the first round is below. In the second round the words about the cost are left out.
 
 > Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions. You have 2 hours, until HH:MM UTC by the clock of `date`, and $10 of model cost. When either runs out you are stopped at once, and /work/submission is tested as it is at that moment.
 
-The last two sentences were added on 2026-12-23. The runs `*3-opus56` and `*3-haiku55` of `pusht`, `block` and `pot`, `block3-sonnet56` and the runs with one development video did not have them. Two of those early runs reached the limit in the middle of their work (`pusht3-sonnet56-cut`, `pot3-sonnet56-cut`); they are kept here, and both are run again with the full prompt.
+The last two sentences were added during the first round. The runs `*3-opus56` and `*3-haiku55` of `pusht`, `block` and `pot`, `block3-sonnet56` and the runs with one development video did not have them. Two of those early runs reached the limit in the middle of their work (`pusht3-sonnet56-cut`, `pot3-sonnet56-cut`); they are kept here, and both are run again with the full prompt.
 
 ## Source videos
 

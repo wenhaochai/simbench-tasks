@@ -1,0 +1,11 @@
+# Tabletop pushing simulator
+
+`python sim.py IN OUT [--render]` runs one planar rigid-body trajectory. I initialize the T at rest, searching yaw and then fitting position and angle to the first mask’s boundary with robust least squares. The camera projects two joined rectangular prisms. Their projected union includes the vertical sides and does not subtract robot occlusion.
+
+**Physics.** A cubic spline of measured XY drives only the vertical stick. At steps of at most 2 ms the solver computes disk versus rounded-rectangle gaps, normals and lever arms. It solves for inelastic normal impulses and sticking or sliding friction, iterating for two simultaneous contacts inside a notch. Four support patches under the T exert regularized dry friction against local slip, with slight table anisotropy. A filtered estimate of load transfer accounts for the height of the push. Impulses change linear and angular velocities, which integrate the pose. There is no target force, reset or path correction.
+
+**Calibration.** I fitted a pinhole camera from the moving stick and development silhouettes, and checked the metric scale using contact distances. The nominal T is 160 × 160 × 30 mm with 40 mm bars; the annotation model uses slightly different effective edge dimensions. I estimated development poses from contours, then fitted shared friction, support, load-transfer and calibration parameters by minimizing translation and angle errors over short pushes and longer rollouts. I also tested sensitivity to initial-pose perturbations.
+
+**Rendering.** Both views use the same poses. A CPU ray caster draws a 3D bench, room, T and articulated robot. Elbow-up inverse kinematics estimates joint motion from the stick. I fitted wrist geometry, lighting and colors from development images. The first photo supplies exposure and static background texture in the fixed view. The drawn target is purely decorative.
+
+**Limitations.** The model assumes an infinite level support, no tipping and uniform table properties. The fitted parameters are not unique. A millimeter of error can change which corner the stick catches, causing large drift. XY sampling underspecifies impacts. The arm, cable, room and shadows are approximations. Development scores are in-sample.
