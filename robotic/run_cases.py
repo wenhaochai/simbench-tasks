@@ -12,7 +12,7 @@ def job(n):
     o=f'{O}/{n}'; os.makedirs(o,exist_ok=True); t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)
     if rc==-9: t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],LIM)   # killed from outside (the machine, not the time limit, which gives 124): once more
     if rc==124:   # over the limit on the clock, perhaps because the machine is busy: once more, the limit now counts processor time
-        t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],5*LIM,LIM); print(n,f'ran again: exit {rc} after {time.time()-t:.0f} s on the clock',file=sys.stderr,flush=True)
+        t=time.time(); rc,er=box(S,f'{P}/{n}/in',o,[],40*LIM,LIM); print(n,f'ran again: exit {rc} after {time.time()-t:.0f} s on the clock',file=sys.stderr,flush=True)
         if rc:
             er='over the time limit: '+er
             if os.path.exists(f'{o}/masks.npz'): os.remove(f'{o}/masks.npz')
