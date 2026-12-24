@@ -1,4 +1,4 @@
-# VisualTuringTest
+# VisualTuringTest: Simulating the World
 
 Agents write code that recreates what a camera recorded. Results, figures and videos: https://wenhaochai.com/exps/visual-turing-test.html
 
