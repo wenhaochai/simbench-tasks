@@ -47,4 +47,6 @@ The last two sentences were added on 2026-12-23. The runs `*3-opus56` and `*3-ha
 | `micro` | `RoboCOIN/AI2_Alphabot_2_open_microwave` | Apache-2.0 |
 | `foam` | `yunshuang/bimanual-widowxai-flip-box` | Apache-2.0 |
 
-`plate.png` in the Push-T runs and `background.png` in `foam3-opus56` are still images of the empty scene, made by the agents from the development videos.
+`plate.png` in the Push-T runs, `background.png` in `foam3-opus56` and `plate.png` in `rope3-opus56-r2` are still images of the empty scene, made by the agents from the development videos.
+
+Labels that end in `-r2` or `-r3` are repeats: the same task, prompt and limits given to a new agent, to measure how much the score changes from run to run (four tasks drawn at random, two models).
