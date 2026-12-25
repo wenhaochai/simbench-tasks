@@ -8,8 +8,8 @@ Results, figures and videos: https://wenhaochai.com/exps/visual-turing-test.html
 
 - `tasks/`: what the agent reads, one file per task.
 - `score.py`: the error of a predicted silhouette against the real one, in pixels.
-- `run_cases.py`: runs a simulator in a sandbox (bubblewrap) on a folder of recordings and scores it.
-- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). The digit in the name is the number of development videos. The names end in `-max` for the Claude models and in `-astra63` or `-astra63-r2` for Astra 6.3.
+- `run_cases.py`: runs a simulator in a sandbox (bubblewrap) on a folder of recordings and scores it. A recording without an answer (a crash, or more than the time limit) counts as if nothing moved.
+- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). Some hold a compiled library (`.so`, Linux x86-64) beside its C or C++ source. The digit in the name is the number of development videos. The names end in `-max` for the Claude models and in `-astra63` or `-astra63-r2` for Astra 6.3.
 
 ## Data
 
@@ -41,8 +41,6 @@ Effort max for every model, 2 hours, no cost limit (2026-12-24). Six tasks of As
 The prompt:
 
 > Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions. You have 2 hours, until HH:MM UTC by the clock of `date`. When they run out you are stopped at once, and /work/submission is tested as it is at that moment.
-
-Earlier runs with a cost limit of $10 (2026-12-23) are void. Their programs are in the history of this repository, up to commit `4de04dd`.
 
 ## Source videos
 

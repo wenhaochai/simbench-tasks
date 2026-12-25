@@ -20,7 +20,7 @@ def job(n):
     for k in R.files:
         T=R[k]; r['still'][k]=float(np.nanmean(error(np.repeat(T[:1],len(T),0),T)))
         try: r['err'][k]=float(np.nanmean(error(np.load(f'{o}/masks.npz',allow_pickle=False)[k],T)))
-        except Exception as x: r['err'][k]=100.; r['why']=(er or repr(x))[-300:]
+        except Exception as x: r['err'][k]=r['still'][k]; r['why']=(er or repr(x))[-300:]   # no answer counts as if nothing moved: 0 for this recording
     if os.path.exists(f'{P}/{n}/scale.npz'):   # peas: mean error of the mass in the tray, in grams, and the same if the tray stays empty
         g=np.load(f'{P}/{n}/scale.npz')['grams']; r['grams_still']=float(np.abs(g).mean())
         try: r['grams']=float(np.abs(np.load(f'{o}/scale.npz',allow_pickle=False)['grams']-g).mean())
