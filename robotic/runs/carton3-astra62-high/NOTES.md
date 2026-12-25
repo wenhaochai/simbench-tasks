@@ -1,0 +1,11 @@
+# Carton simulator
+
+**Scene and initial pose.** I calibrated the camera and an 82 ms capture delay against the flange and bearing bands of the xArm7. A cuboid fit aligns its projected contour with the first-frame mask. Exposed edges and a panel-size prior constrain the fit when the hand hides corners or splits the silhouette. The printed label helps identify the lid and the direction of the long axis. The carton starts at rest on the table.
+
+**Robot and contacts.** The arm follows the joint log and the flange follows a smooth interpolation of its recorded poses. The first photograph resolves a stale initial arm sample when the log begins with a hold and a jump. If an edited flange trajectory disagrees with the joint log, damped inverse kinematics keeps the arm connected. I fitted finger pivots, encoder mappings and delays to visible fingertip centers and directions. Torque-limited servos move the articulated fingers against gravity, damping, joint friction and contacts.
+
+MuJoCo integrates the free carton in approximately 2.5 ms steps. Its mass and inertia represent the folded panels and distributed contents. Rubber caps, motor housings, tape, laminate and cardboard have separate contact parameters. Support friction and damping vary with the panel bearing the load. I calibrated one set of parameters across the three development sequences and checked its sensitivity to small starting-pose errors. Contact forces produce the push, lift, slip and landing.
+
+**Images.** A CPU rasterizer depth-tests the carton against the hand, arm and fixtures. Visible carton faces are rectified from the input photograph. The unseen faces use a paper texture and modeled folds. Link geometry and surface colors are calibrated in local coordinates. Two area lights model the warm and cool shadows on the work surfaces. Both cameras use the same solver poses, sampled throughout a short exposure.
+
+**Limitations.** Single-view calibration leaves uncertainty in finger depth and hinge angles. The palm and thumb mount have simplified collision geometry. A rigid carton with compliant contacts approximates panel and pad deformation. Release is the largest visible error. In development case 3, the simulated carton settles upright while the real carton lies flat. Equipment hidden from the recorded camera has simplified geometry.

@@ -1,6 +1,6 @@
 # VisualTuringTest: video track
 
-An agent gets a text and writes code that renders a film. One judge, the author of the benchmark, sees the film and the real clip of 5 seconds together, without labels, and chooses the real one. A question is passed when the judge chooses the rendered film.
+An agent gets a text and writes code that renders a film. One judge compares the film with the real clip of 5 seconds and decides whether it passes for real. Astra 6.3 was judged without labels: it passed when the judge took the rendered film for the real one.
 
 - `prompts/`: the full prompt of each question, rules included.
 - `RULES.md`: the rules alone. `RULES_rebuild.md`: the rules of `3_talk`, where the agent gets the real clip itself and rebuilds it.

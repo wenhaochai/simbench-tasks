@@ -1,0 +1,9 @@
+# Piper cup simulator
+
+The first-frame fit locates the bright ends of the three inverted cups, projects hollow cup models onto the mat, and adjusts their starting centers against the supplied mask and the visible cap rims. I fitted the camera pose, projection, radial distortion and mat inclination from wrist landmarks and stationary cup outlines in the development recordings. The shared cup is about 110 mm tall, with an 88 mm mouth and a 60 mm closed end.
+
+MuJoCo advances three free 11 g cups under gravity. Each cup has a rolled lip, a tapered wall assembled from convex sectors, and a recessed closed end. The recorded hand pose and joint angles drive the wrist and arm links. The opening drives two coupled finger sliders with finite stiffness, force limits and compliant pads. The same contact and friction parameters govern every pickup, incidental push, release and stack. I fitted the jaw geometry, mat height and contact parameters across the three recordings.
+
+Both cameras depth-test the cups, arm, fingers and cables. The mask uses four coverage samples per pixel at the center of the exposure. The videos integrate adjacent states of the same simulation for motion blur. The recorded view takes its stationary background from the input image, with fabric filled beneath the starting cups. The other camera views the reconstructed mat obliquely. The robot assets store fixed link geometry and surface colors. Fitted material models account for light scattered at the cup rims, shadows from the wrist and neighboring cups, and reflections in the metal fasteners.
+
+The cups have rigid walls. Actual wall flex and variation in pad and cloth friction affect how far a neighboring cup slides and where a released cup settles. Millimetric placement differences are visible in the final stack. Cable shape, some wrist details, frosted-plastic transmission and the surroundings outside the recorded view are approximate.

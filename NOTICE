@@ -1,0 +1,21 @@
+VisualTuringTest, robotic track: source recordings
+
+The recordings of the release robotic-v1 come from the data sets below on Hugging Face (https://huggingface.co/datasets/NAME), under the licence named beside each. Changes: single camera views were cut out and saved again, the silhouettes of the object were measured, and the recorded robot motion was put into robot.npz. The licence texts are in LICENSES/. The copyright stays with the authors of each data set.
+
+pusht: lerobot/columbia_cairlab_pusht_real (MIT)
+block, pot: lerobot/ucsd_pick_and_place_dataset (MIT)
+towel: Dimios45/yam_towel_fold (Apache-2.0)
+rope: 356c/so100_rope_reposition_1 (Apache-2.0)
+peas: rtrtwrw/granular-material-pour-pea-sweep (Apache-2.0)
+beads: Anlorla/sweep_to_CE_2_binmask_nolanguage_lerobot30 (Apache-2.0)
+toss: lirislab/so100_throw_red_cube (Apache-2.0)
+band: roboseasylabs/hang_the_rubber_band (Apache-2.0)
+carton: arclabmit/lx7r_flip_cube_dataset (Apache-2.0)
+racket: RoboCOIN/Airbot_MMK2_move_tennis_racket_ball (Apache-2.0)
+mug: khoviadin/hang_mug_on_wooden_hanger (Apache-2.0)
+stackcups: renesas-rdk/pyramid_cup_stack (Apache-2.0)
+teabox: Beegbrain/moss_open_drawer_teabox (Apache-2.0)
+micro: RoboCOIN/AI2_Alphabot_2_open_microwave (Apache-2.0)
+foam: yunshuang/bimanual-widowxai-flip-box (Apache-2.0)
+
+The photographs and clips of the image and video tracks have their own licences, listed in image/README.md and video/README.md.

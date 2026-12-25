@@ -1,0 +1,17 @@
+# Simulator Notes
+
+## How the simulator works
+The scene is simulated in **MuJoCo** (`dt = 1 ms`, `implicitfast` integrator, elliptic friction cones with `impratio = 10` and `condim = 4` torsional/rolling friction) in SI units (`1` `robot.npz` position unit = `0.10 m`, `1` orientation unit = `100°` extrinsic `xyz` RPY, `1` gripper unit = `10 mm` unloaded jaw gap):
+
+- **Hexagonal block**: Modeled as an unconstrained 6-DOF rigid body (`<freejoint/>`, mass `35 g`, gravity `-9.81 m/s²`) built as the exact union of three boxes rotated by `0°`, `60°`, and `120°` with the analytical inertia tensor of a regular hexagonal prism (`R = 21.6 mm` circumradius, `37.4 mm` flat-to-flat width, `H = 42.2 mm` height), providing multi-point analytic contacts on the `Z = 0` table and parallel jaws.
+- **Robot & 4-bar parallelogram gripper**: `robot.npz` is interpolated across `1 ms` substeps (PCHIP for TCP translation and opening `g`; `SO(3)` SLERP for wrist orientation) and drives only the robot's 6-DOF wrist actuators and left/right 4-bar crank position actuators (`kp = 18 N·m/rad`, torque limit `1.4 N·m` ≈ `25 N` jaw force). Linear joint constraints (`q_finger = -q_crank`) reproduce the UFACTORY xArm Gripper's parallelogram arc: opening from `g = 3.4` to `g = 8.0` keeps fingers vertical while arcing them upward by `~22 mm` to clear the table during low sweeps. All block motion and grasps arise solely from computed contact, friction, and gravity.
+- **Initial pose & rendering**: From `first.png` and `mask_block.png`, dim tabletop reflections are filtered out while bright orange top-face pixels are retained; the unoccluded front-bottom edge is ray-cast onto `Z = 0` and `(x₀, y₀, yaw₀)` is refined by 3D hexagonal silhouette IoU. `masks.npz` comes directly from MuJoCo's depth-buffered segmentation camera (`recorded_cam`), capturing 3D occlusion by the gripper palm, linkage, and fingers. With `--render`, the unoccluded background from `first.png` is projected onto the 3D table and curtain planes with native OpenGL planar tabletop reflection, soft multi-light shadows, and analytical elbow-up IK for the upper arm links above the wrist to render `camera.mp4` and `novel.mp4`.
+
+## What was fitted
+Bundle adjustment across `dev/1–3` (`150` frames) over the white gripper housing and unoccluded lifted block edges fitted:
+- **Camera**: square-pixel centered pinhole (`f = 400.72 px`, `fovy = 31.23°`), position `(0.4413, -0.9507, 0.5088) m`, `27.4°` downward pitch (`0.56 px` reprojection RMSE).
+- **Geometry & friction**: block `R = 21.6 mm`, `H = 42.2 mm`; gripper housing width `104 mm`, palm bottom `41 mm` above TCP, crank length `55 mm`, finger pad depth `40.6 mm` and thickness `13 mm`; sliding friction `μ_table = 0.14` (`priority = 1`) and `μ_finger = 0.90`.
+
+## What is wrong with it
+- **Reference mask thresholding artifacts**: Ground-truth masks originate from HSV red thresholding, which omits bright orange highlights on the unshaded top face and includes a `~5 px` red specular reflection on the table (`~2.5–3.7 px` discrepancy on stationary frames vs `< 0.6 px` once shaded/lifted). Our `masks.npz` predicts true 3D geometric visibility (`dev` skill `0.955`, near the `~0.960` geometric ceiling).
+- **Pad compliance & upper-arm kinematics**: Finger pad compliance is lumped into actuator spring stiffness rather than deformable elastomer pads, and upper-arm links above the wrist use analytical IK because `robot.npz` records only end-effector pose.

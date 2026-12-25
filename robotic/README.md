@@ -9,7 +9,7 @@ Results, figures and videos: https://wenhaochai.com/exps/visual-turing-test.html
 - `tasks/`: what the agent reads, one file per task.
 - `score.py`: the error of a predicted silhouette against the real one, in pixels.
 - `run_cases.py`: runs a simulator in a sandbox (bubblewrap) on a folder of recordings and scores it. A recording without an answer (a crash, or more than the time limit) counts as if nothing moved.
-- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). Some hold a compiled library (`.so`, Linux x86-64) beside its C or C++ source. The digit in the name is the number of development videos. The names end in `-max` for the Claude models and in `-astra63` or `-astra63-r2` for Astra 6.3.
+- `runs/`: the simulators as the agents handed them in, one folder per run, with the agent's own `NOTES.md` (missing where the agent ran out of time). Some hold a compiled library (`.so`, Linux x86-64) beside its C or C++ source. The digit in the name is the number of development videos. The names end in the model and `-high` for the round that counts; names that end in `-max`, `-astra63` or `-astra63-r2` are from an earlier round.
 
 ## Data
 
@@ -21,28 +21,30 @@ The release [`robotic-v1`](https://github.com/wenhaochai/visual-turing-test/rele
 
 ```
 gh release download robotic-v1 -R wenhaochai/visual-turing-test -p towel.zip && unzip towel.zip
-python robotic/run_cases.py robotic/runs/towel3-opus56-max towel/test out
+python robotic/run_cases.py robotic/runs/towel3-opus56-high towel/test out
 ```
 
 The acceptance recordings are public since 2026-12-23. An agent that is tested must not see them: give it `README.md` and `dev/` only, and no network.
 
 ## Score
 
-The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1. A program that breaks the physics rule of the task text fails and scores 0; the experiment record still lists the skill that we measured. A task is passed when its skill is at least 0.95, so when the error is at most 5% of the error of an object that never moves.
+The error is the mean distance that the pixels of the simulated silhouette must move to become the real one. Skill is 1 minus this error, summed over all acceptance videos of the task, divided by the same sum for an object that never moves. A perfect copy scores 1. A program that breaks the physics rule of the task text ([how we read it](RULE.md)) fails and scores 0; the experiment record still lists the skill that we measured. A task is passed when its skill is at least 0.95, so when the error is at most 5% of the error of an object that never moves. The peas also need a skill of at least 0.95 for the mass in the tray. We added this condition after the runs, because an answer without any simulation reaches 0.97 with the outline alone.
 
 The task texts say that three of the acceptance videos are scored. The score uses all of them, because three are too few to rank the models.
 
 ## Runs
 
-Each agent works alone in a sandbox without a network or a GPU, with numpy, scipy, OpenCV and MuJoCo. All models, Astra 6.3 included, use the same agent program, Claude Code.
-
-Effort max for every model, 2 hours, no cost limit (2026-12-24). Six tasks of Astra 6.3 (`pusht`, `block`, `pot`, `towel`, `rope`, `peas`) count with their run `-r2`: in the run before, our program showed the agent a wrong cost, about four times too high, and the agent stopped early.
+Each agent works alone in a sandbox without a network or a GPU, with numpy, scipy, OpenCV and MuJoCo. Nine models work at high effort without a time or cost limit (2026-12-24 and 25): Claude in Claude Code, Astra in Codex and Gemini in the Antigravity CLI. A run that was cut by a usage limit or a failure of our machines went on in the same conversation. Claude Sonnet 5.6 has not finished `band`, `carton` and `foam`.
 
 The prompt:
 
-> Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions. You have 2 hours, until HH:MM UTC by the clock of `date`. When they run out you are stopped at once, and /work/submission is tested as it is at that moment.
+> Read /task/README.md and do the task. Work in /work and hand in /work/submission. Check your simulator on /task/dev before you finish, with and without --render. Nobody can answer questions. There is no time limit and no cost limit: work until the simulator is as good as you can make it. A message of yours without a tool call ends the work and hands it in; then /work/submission is tested as it is.
+
+The earlier round had four models at max effort and a limit of 2 hours.
 
 ## Source videos
+
+The licence texts are in [`LICENSES`](../LICENSES), the sources in [`NOTICE`](../NOTICE).
 
 | Task | Dataset on Hugging Face | License |
 |---|---|---|
@@ -62,6 +64,6 @@ The prompt:
 | `micro` | `RoboCOIN/AI2_Alphabot_2_open_microwave` | Apache-2.0 |
 | `foam` | `yunshuang/bimanual-widowxai-flip-box` | Apache-2.0 |
 
-`table.png` in `foam3-opus56-max`, `kitchen.png` in `pot3-opus56-max` and `plate.png` in `pusht3-sonnet56-max` are still images of the empty scene, made by the agents from the development videos.
+`table.png` in `foam3-opus56-max`, `kitchen.png` in `pot3-opus56-max` and `plate.png` in `pusht3-sonnet56-max` are still images of the empty scene, made by the agents from the development videos. The same holds for `scene_still.png` in `rope3-opus56-high`, `background.png` in `rope3-sonnet56-high` `table.png` in `towel3-opus56-high`, `plate.png` in `pot3-opus56-high` and the cut-out textures `materials.png` in `toss3-astra62-high`.
 
 Labels that end in `-r2` or `-r3` are repeats: the same task, prompt and limits given to a new agent, to measure how much the score changes from run to run (four tasks drawn at random, two models).

@@ -1,0 +1,20 @@
+# Rope + SO-100 simulator — notes
+
+`python sim.py IN OUT [--render]`. MuJoCo does the physics; a small numpy z-buffer rasterizer (`raster.py`) draws masks and videos. Run time is about 12 s per dev case, about 20 s with `--render`.
+
+## How it works
+* **Robot.** The forward kinematics are the public SO-100 model (menagerie link lengths and offsets; they reproduce `hand` to 1e-7 m). Only the gripper is a MuJoCo body. It is kinematic, and its pose and velocity are set every 0.5 ms from the interpolated joints. It has a housing box and a fixed finger, plus a moving finger on a hinge. Each finger is a thin distal box and a thick proximal box. The jaw is a torque-limited position actuator that follows the recorded gripper value, so it stalls on whatever it squeezes. The recorded gripper value is only the motor target, never a grasp decision.
+* **Rope.** It starts from `first.png` + `mask_rope.png`. The mask's geodesic centreline is back-projected onto the table plane and turned into a chain of about 1 cm capsules. The capsules are joined by ball joints with stiffness and damping, and the rest shape is the initial shape. Wide parts of the mask become knot spheres, and both ends get a knot. The dark blob becomes a hexagonal nut: a free body of 6 boxes threaded on the rope that can slide and tilt, held only by contact. Fingers also collide with a thin "core" inside the rope and the knots, so they sink in a few mm. This stands in for the soft rope, which a squeeze grasp between rigid geoms needs. Nothing moves except through gravity, contact, friction and joint forces. There is no attaching and no scripted motion.
+* **Output.** For each frame, rope + nut are rasterized with the calibrated camera, and the robot primitives occlude them, to give `masks.npz`. `camera.mp4` draws the same scene over the first frame with rope and robot inpainted out. `novel.mp4` uses a second camera, with the table textured from the first frame.
+
+## What was fitted (dev data only)
+* **Camera.** Pinhole + k1 (f = 545 px), fitted to auto-detected tips of the green finger strips in all dev frames (FK gives the 3D points) and to the paper corners. A time offset of −0.05 s is fitted too. Median reprojection error is 3.3 px.
+* **Moving jaw.** Hinge axis and gain come from the second strip.
+* **Hand-tuned on the dev cases.** Table height (7.5 mm above the FK zero), finger sizes, friction, bending stiffness, nut size/mass/friction, knot thresholds, jaw squeeze offset and core radius. I compared settings by `score.py` skill averaged over the 3 dev cases × 4–8 start states jittered by 1.5 mm. That average was the only criterion, never a single case.
+
+## Results and what is wrong
+* **Dev skill.** 0.32 for the unjittered run, about 0.30 averaged over 8 jittered starts. By case: 2 ≈ 0.55, 1 ≈ 0.35, 3 ≈ 0.
+* **Outcomes are chaotic.** Whether a grasp holds and where the rope lands depend on errors of a few mm. A 1.5 mm shift of the start can turn a success into a failure. In case 3 the first grasp (fingers around the knot next to the nut) fails in simulation, so the rope stays on the table. Lowering the hand by 4 mm makes it succeed, and the strip residuals there say the real finger is lower by about 5 mm. I found no global correction (sag model, table height) that fixed it without breaking the other cases.
+* **Fudges.** The table offset and the soft core make up for small kinematics/calibration errors and for the rope's softness. Knots are spheres guessed from mask width (the ends are drawn too fat in some cases), and rope length comes from the visible mask.
+* **The hanging rope differs from reality.** In the real carries the knotted tail keeps trailing behind the nut; in simulation it often swings to the other side, so it lands in a different place. Making the knotted part stiffer did not help on average.
+* **Rendering is approximate.** The robot is boxes and capsules. Video backgrounds are the inpainted first frame, so shadows are missing and the inpainted area is slightly smeared.

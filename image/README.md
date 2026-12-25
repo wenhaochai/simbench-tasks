@@ -1,6 +1,6 @@
 # VisualTuringTest: image track
 
-An agent gets a text and writes code that renders a picture. One judge, the author of the benchmark, sees the picture and the real photograph together, without labels, and chooses the real one. A question is passed when the judge chooses the render.
+An agent gets a text and writes code that renders a picture. One judge compares the picture with the real photograph and decides whether it passes for real. Astra 6.3 was judged without labels: it passed when the judge took the render for the real one.
 
 - `prompts/`: the full prompt of each question, rules included.
 - `RULES.md`: the rules alone. `RULES_rebuild.md`: the rules of `img4_portrait`, where the agent gets the real photograph itself and rebuilds it.

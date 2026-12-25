@@ -1,0 +1,16 @@
+# Simulator Notes
+
+## How the Simulator Works
+- **3D Frame & Camera**: Geometry is defined in the right-handed robot frame centered at the UR5e base flange (`Z = 0` on the table top, `+X` toward the camera, `+Y` right, `+Z` up) under a calibrated pinhole camera (`320x240`, `f = 326.1 px`, `(cx, cy) = (160, 120)`).
+- **Initial Pose (`t = 0`)**: The red T-block is the rigid union of two 3D boxes (crossbar and stem). Each convex box's exact perspective silhouette is the 2D convex hull of its 8 projected vertices, rasterized at 4x supersampling. A 72-angle coarse scan followed by multi-start Nelder-Mead minimization (soft L1 + distance-transform loss) fits `(x_0, y_0, theta_0)` on `Z = 0` to `mask_T.png` (`~0.1-0.3 px` frame-0 error).
+- **Physics Simulation**: One continuous forward MuJoCo run (`dt = 2 ms`, `implicitfast`, elliptic friction cone, gravity `-9.81 m/s^2`) simulates from `t[0]` to `t[-1]`. The T-block is a free 6-DOF body (`0.18 kg`) resting on 10 perimeter spherical contact pads (`condim = 4`, Coulomb sliding + torsional friction) with 3D box colliders for stick contact and finite-table edge/floor (`Z = -0.745 m`) dynamics. The robot stick tracks a clamped `C^2` cubic spline of `robot.npz['tip']` via critically damped lateral position-velocity actuators representing rod compliance, moving the block solely through 3D contact and friction.
+- **Rendering (`--render`)**: Full unoccluded silhouettes are written to `masks.npz`. For `camera.mp4` and `novel.mp4` (10 fps), closed-form UR5e inverse kinematics articulates the 6-DOF arm above the simulated stick in a parametric 3D room rendered by `mujoco.Renderer` from the calibrated camera and an elevated front-left 3/4 novel camera.
+
+## What Was Fitted (on `dev/1..3`)
+- **Camera & Geometry**: Focal length `f = 326.1 px` and camera center `C_cam = (1.151, -0.083, 0.755) m` from stick trajectories, vertical vanishing point, table edges, and contact symmetry; 3D T-block dimensions (`152.7 x 40.1 mm` crossbar, `112.2 x 38.6 mm` stem, `33.0 mm` height); table yaw (`+2.25 deg`) and target decals.
+- **Contact & Friction**: Pusher radius (`14.0 mm`), lateral rod stiffness (`k_p = 448 N/m`), stick-block friction (`mu_stick = 1.25`), table-block sliding friction (`mu_table = 0.44`), pad torsional friction (`0.0131 m`), perimeter support scale (`1.09`), and axial COM offset (`-2.5 mm`), verified by leave-one-video-out cross-validation (`dev` skill `0.931`).
+
+## What Is Wrong With It
+- **Uniform Friction & Corner Bifurcations**: Real 3D-printed bottom warpage and table wear make friction slightly inhomogeneous and anisotropic; during grazing corner catches or dual-wall contact inside the T's 90-degree concave corner, small pose errors shift slip timing and leave `2-5 px` mean trajectory errors.
+- **2D Isotropic Rod Compliance**: Planar spring-damper stick compliance omits 3D angular rod tilt under load and configuration-dependent UR5e servo impedance.
+- **Parametric Visual Scene**: To avoid storing video pixels and keep `camera.mp4` consistent with `novel.mp4`, background geometry, diffuse lighting, and wrist cable curvature are simplified 3D models without camera noise, lens distortion, or dynamic cable sway.

@@ -1,0 +1,19 @@
+# Airbot MMK2 Racket-and-Ball Simulator (`sim.py`)
+
+## How the Simulator Works
+`sim.py` runs a single continuous rigid-body contact simulation in MuJoCo (`timestep = 2 ms`, `implicitfast` integrator, elliptic friction cones with `impratio = 20`, `noslip_iterations = 2`) from the first frame (`first.png`, `mask_ball.png`) and recorded robot trajectories (`robot.npz`):
+
+1. **First-Frame State Estimation**: The yellow ball's initial 3D table position is back-projected from the centroid of `mask_ball.png` onto `z = Z_TABLE + R_BALL`. The blue plastic racket's initial 3D center and planar yaw are estimated from `first.png` by HSV segmentation of the blue rim, flood-filling the enclosed perforated mesh to fit an ellipse in metric table coordinates, and resolving handle direction from the V-throat pixels.
+2. **Pure Contact-Driven Physics**: Both `racket` and `ball` are unconstrained 6-DOF `freejoint` bodies acted upon only by gravity and MuJoCo contact/friction forces (`condim = 4..6`). Recorded wrist poses (`hand_{left,right}`, `R.from_euler('xyz', hand_rot_{left,right})`, linearly/SLERP-interpolated across substeps) drive `L_wrist` and `R_wrist` via mocap welds, while the 24 recorded finger joint trajectories (`fingers_{left,right}`) drive position actuators on the two 12-DOF RobotEra XHand1 hands. No object attachment, welding, trajectory correction, or grasp-state branching is used.
+3. **Occlusion-Aware Masks & Dual-Camera Rendering**: Each frame renders offscreen segmentation from the calibrated fixed camera (`main_cam`) to extract the visible `ball` mask (including occlusions by fingers, palm, and racket rim/mesh). With `--render`, procedural plaid/mesh textures, static border toys, and the articulated Airbot MMK2 torso/arms (`group = 2`, `contype = conaffinity = 0`) are rendered at 10 fps into `camera.mp4` and `novel.mp4` (elevated 3/4 side-front view).
+
+## What Was Fitted
+Calibrated on the three development videos (`dev/{1,2,3}`):
+- **Camera & Workspace**: Pinhole intrinsics (`f = 820 px`, `cx = 335`, `cy = 225`), camera pose (`P_CAM`, `R_WC`), finite table box (`z = 0.9792 m`, `0.520 x 0.492 m` top so the racket handle overhangs the `+y` edge), and ball radius (`21.89 mm`, mass `10 g`).
+- **Kinematics & Dexterous Hands**: Resolved `hand_rot` as intrinsic `'xyz'` Euler angles. Fitted right-hand phalanx capsules/palm for thumb-finger ball pinch (`~10.6 px` pre-drop tracking error) and the left-hand `45°` entry-aligned V-pocket (`L_cage_frame`, low-friction entry lips, high-friction clamp pads, and asymmetric flexor/extensor torque limits `forcerange = [-7, 100]`) so the overhanging handle self-aligns during closure, holds securely when the thumb relaxes mid-hold (case 3), and releases onto the table without extensor kick.
+- **Racket Rim & Mesh**: 24-segment elliptical rim (`0.0955 x 0.0895 m`), V-throat, grip/collar/butt, and overdamped mesh cylinders (`solref = "0.026 2.0"`, rolling friction `0.0040`) so the dropped ball settles and rolls inside the rim across all 3 dev episodes (`skill = 0.329`, 3/3 balls caught and placed on the table).
+
+## What Is Wrong With It
+- **Lifted Racket Pitch Droop (`~3–4 cm`)**: Because the `35 g` racket is cantilevered `20.5 cm` from a compliant single-hand friction grasp, the simulated head sags `~3–4 cm` lower than the real stiffer grip during mid-air hold, causing the caught ball to rest near the `-y` rim rather than rolling to the `+x` rim (`27.0–38.9 px` mean silhouette error).
+- **Rigid Mesh Approximation**: Overdamped rigid cylinders match vertical bounce dissipation well, but lack string-bed membrane compliance and fine hole-grid rolling anisotropy.
+- **First-Frame HSV Rim Detector**: Assumes the blue rim is visible against the tablecloth under similar white balance; heavy `t = 0` occlusion or strong color shifts would degrade the initial ellipse fit.

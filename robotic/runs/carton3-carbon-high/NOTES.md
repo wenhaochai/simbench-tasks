@@ -1,0 +1,17 @@
+# Scene Simulator Notes (`xArm7` + Right `LEAP Hand` + Cardboard Box)
+
+## How the Simulator Works
+`sim.py` runs a single continuous 30-DOF rigid-body contact simulation in MuJoCo (`dt = 2 ms`, `implicitfast` integrator, elliptic friction cones, `impratio = 10`):
+- **First-frame 3D box fit (`fit_initial_box`)**: Using only `IN/mask_box.png`, the simulator evaluates all three resting height permutations of the cardboard box (`132.0 × 89.9 × 84.0 mm` on the horizontal table `z = 0.1200 m`), sweeps yaw every `5°`, and refines `(x, y, yaw)` via Powell minimization on silhouette XOR plus signed Euclidean distance transform (`< 0.4 px` frame-0 error).
+- **Kinematics & `LEAP Hand` decoding**: The 7-DOF UFACTORY `xArm7` chain (`base = (0, 0, 0.120) m`) matches recorded flange poses (`hand`, `hand_rot`) to `< 1e-15 m` and uses gravity-compensated PD position actuators. For the 16-DOF Right `LEAP Hand`, `fingers[:, 0:12]` (index, middle, ring) is decoded through the `ZYX` proximal rotation `R_ZYX(v0, -v1, v2)` and combined curl `v2 + v3` to remove the `v1 ≈ π/2` Euler gimbal-lock jump in recorded ring-finger angles; `fingers[:, 12:16]` drives thumb CMC/MCP/DIP hinges relative to straight rest offsets.
+- **Contact & friction physics**: The box has an undamped 6-DOF `<freejoint>` acted on solely by gravity (`-9.81 m/s²`) and frictional contacts (`condim = 4`, sliding + torsional friction) with the table, palm, phalanges, and rounded capsule fingertips. Bounded servo torque (`forcerange`) and angular slew rate cause shallow grasps (Attempt #1 in `dev/2`) to slip naturally while deeper pinches lift, supinate, turn over, and drop the box.
+- **Occlusion masks & `--render`**: Offscreen OpenGL segmentation (`mujoco.Renderer`) extracts the unoccluded box silhouette (`OUT/masks.npz['box']`) at each `t[i]`. With `--render`, visual-only (`group=1`, zero-mass, non-colliding) curved `xArm7` link housings, lab surroundings, and perspective-unprojected `IN/first.png` textures (inpainted table + blue tape + top shipping sticker + bottom folded seam) generate 10 FPS `OUT/camera.mp4` and `OUT/novel.mp4` with zero change to physics or `masks.npz`.
+
+## What Was Calibrated and Fitted
+1. **Camera & scene**: Pinhole intrinsics (`f = 388.95 px`, center `(319.5, 239.5)`) and extrinsics were calibrated from the 3D `xArm7` joint chain; table plane (`z = 0.1200 m`) and box dimensions (`0.1320 × 0.0899 × 0.0840 m`) were fitted from multi-pose silhouettes.
+2. **Hand mount & contact parameters**: Flange-frame MCP/thumb offsets, rest angles, fingertip radius, servo PD gains, torque limit (`~0.33 N·m`), servo velocity limit (`10 rad/s`), box mass (`~47 g`), friction coefficients, and contact impedance (`solref`, `solimp`) were fitted on `dev/1..3` and checked under start-pose and motion perturbations.
+
+## What Is Wrong With It (Limitations)
+- **Rigid cuboid & capsule approximation**: The box is modeled as a uniform-density rigid cuboid and fingertips as soft-contact capsules rather than thin-walled hollow cardboard and deformable finite-element silicone pads.
+- **Drop & tumble sensitivity**: When dropped from `15–25 cm` onto the hard table, edge/corner impact restitution is chaotic; a few degrees of release-angle difference can toggle an extra tumble and shift final resting position by `4–6 cm`.
+- **Unmodeled cables**: Flexible `LEAP Hand` servo wires occasionally occlude a few edge pixels in real videos and are not modeled.

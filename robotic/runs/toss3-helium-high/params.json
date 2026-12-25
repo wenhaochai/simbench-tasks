@@ -1,0 +1,70 @@
+{
+  "cam_pos": [
+    -0.45887489,
+    -0.36060654,
+    0.12758432
+  ],
+  "cam_R": [
+    [
+      -0.06039274,
+      -0.99694669,
+      -0.04949763
+    ],
+    [
+      -0.06356887,
+      0.05332887,
+      -0.99655157
+    ],
+    [
+      0.99614844,
+      -0.05703797,
+      -0.06659545
+    ]
+  ],
+  "cam_fovy": 46.4186,
+  "lag_frames": -1.0,
+  "z_table": -0.006,
+  "s_red": 0.03,
+  "s_blk": 0.02,
+  "mass_red": 0.03,
+  "mass_blk": 0.018,
+  "mu_table": 0.125,
+  "mu_table_spin": 0.005,
+  "mu_table_roll": 0.001,
+  "mu_jaw": 1.6,
+  "mu_jaw_spin": 0.02,
+  "mu_cube_cube": 0.35,
+  "solref_table_t": 0.008,
+  "solref_table_d": 0.14,
+  "solref_jaw_t": 0.004,
+  "solref_jaw_d": 1.0,
+  "jaw_tip_len": 0.117,
+  "jaw_top_len": 0.052,
+  "jaw_center_z": 0.002,
+  "jaw_gap_hold": 0.0295,
+  "jaw_hold_deg": 16.1,
+  "jaw_pad_half_t": 0.0025,
+  "jaw_pad_half_w": 0.015,
+  "jaw_mv_piv_y": -0.021,
+  "jaw_mv_piv_z": 0.025,
+  "jaw_scale": 1.5,
+  "jaw_bias_deg": 0.0,
+  "jaw_kp": 16.0,
+  "jaw_kv": 0.08,
+  "arm_kp": 800.0,
+  "arm_kv": 16.0,
+  "timestep": 0.001,
+  "impratio": 5.0,
+  "noslip_iters": 4,
+  "novel_pos": [
+    -0.45,
+    -0.68,
+    0.45
+  ],
+  "novel_target": [
+    -0.04,
+    -0.34,
+    0.05
+  ],
+  "novel_fovy": 42.0
+}

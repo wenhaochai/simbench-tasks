@@ -1,0 +1,34 @@
+{
+  "lag_frames": -1.0,
+  "r_bead": 0.0032,
+  "r_vis": 0.003904,
+  "z_table": 0.008,
+  "mu_table": 0.16,
+  "mu_bb": 0.35,
+  "mu_brush": 0.25,
+  "brush_comp": 0.05,
+  "bb_relax": 0.95,
+  "vel_damp": 0.7,
+  "R": {
+    "dx_add": -0.02,
+    "dy_add": -0.026,
+    "z_ext": 0.012,
+    "w_scale": 1.38,
+    "th_add": 0.012,
+    "rx_add": -12.0,
+    "ry_add": 23.0,
+    "rz_add": 6.0
+  },
+  "L": {
+    "dx_add": -0.002,
+    "dy_add": 0.012,
+    "z_ext": 0.015,
+    "w_scale": 1.33,
+    "th_add": 0.01,
+    "rx_add": 8.0,
+    "ry_add": 15.0,
+    "rz_add": -12.0
+  },
+  "substeps": 8,
+  "n_iters": 12
+}

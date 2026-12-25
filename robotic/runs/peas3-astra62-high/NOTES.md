@@ -1,0 +1,9 @@
+# Pea-scooping simulator
+
+The peas are a bed of polydisperse spherical grains, about 7 mm across. The initial photograph supplies the location of the red tray and estimates of the grain height along the exposed walls of the white box. I initialize a shallow mound between those edges and settle it under gravity before frame zero.
+
+The solver advances at 220 substeps per second. Each grain has mass proportional to its volume. A spatial grid finds grain pairs, and a sequential impulse solver enforces repulsive contact, restitution and Coulomb friction. The containers have tapered walls and rounded corners. The open scoop, its bracket and the finger housing are rigid colliders. Their contact velocities come from the recorded hand translation and interpolated wrist rotation. The same grains are integrated throughout digging, transport, spilling and settling. Tray mass is the sum of the masses of grains inside the tray.
+
+I fitted the joint axes and link dimensions to the recorded hand positions, then fitted the camera and scoop vertices to tool landmarks in several development poses. Rim projections and cast shadows informed the container geometry. I tuned packing, friction and restitution using the development pours. Both views use a depth buffer. The camera background and grain texture come from the supplied first image. The second view reprojects the work surface and renders the arm, containers, and moving grains in 3D. The masks close small gaps between visible grains and are clipped to the supplied region.
+
+Real split peas are flatter than the simulated spheres and can interlock. A single photograph also leaves the depth and packing of the bed uncertain. These approximations affect the retained load, the first grains to leave the lip, and the spread of each deposit. The wrist hardware, reflected light and surfaces hidden from the original camera use approximate geometry and shading.

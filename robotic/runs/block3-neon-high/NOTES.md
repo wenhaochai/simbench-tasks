@@ -1,0 +1,21 @@
+# Simulator Notes
+
+## How the simulator works
+`sim.py` runs a single MuJoCo rigid-body rollout (`dt = 0.002 s`, `implicitfast` integrator, elliptic Coulomb friction cone, `condim = 4`, `noslip_iterations = 8`) of the tabletop xArm + parallel-jaw gripper and a free rigid red hexagonal prism resting on a flat table under gravity (`-9.81 m/s^2`).
+
+- **Robot actuation:** `robot.npz` drives only the robot bodies. Positions `state[:, 0:3]` are converted to meters (`0.1 m/unit`), orientations `state[:, 3:6]` are parsed as extrinsic XYZ Euler angles in `deg / 100` (interpolated via quaternion SLERP to avoid `±180°` wrap discontinuities), and gripper opening `state[:, 6]` (`0.01 m/unit`) sets the target half-opening for two force-limited position-actuated slide joints (`kp = 2000 N/m`, `kv = 25 N·s/m`, `forcerange = ±15 N`) attached to a gripper body welded to the end-effector mocap target. The block moves strictly through contact, friction, and gravity; no grasp-state logic or trajectory post-processing is used.
+- **Initial pose fitting (frame 0):** Because `mask_block.png` omits part of the bright orange top face and includes a red specular reflection on the table, `sim.py` refines the frame-0 mask using adaptive RGB thresholds on `first.png` within the `mask_block.png` neighborhood. It raycasts the centroid onto the tabletop height and optimizes `(x, y, yaw)` against an exact pixel-center projection (matching MuJoCo OpenGL rasterization) using full-silhouette and top-face IoU.
+- **Masks and rendering:** At each recorded timestamp, MuJoCo's segmentation renderer produces `OUT/masks.npz` (`block`, bool `(len(t), 224, 224)`) with full 3D occlusion by the gripper fingers and housing. With `--render`, the same scene is rendered at 5 fps to `OUT/camera.mp4` (calibrated camera) and `OUT/novel.mp4` (elevated front-right 3/4 view), including visual-only table tape markers, backdrop, gripper details, and a kinematic upper arm.
+
+## What was fitted
+All fixed scene parameters were calibrated from `dev/1`, `dev/2`, and `dev/3`:
+- **Camera (`CAM_F = 426.66 px`, `cx = cy = 112`, `CAM_R`, `CAM_POS = [0.4582, -1.0172, 0.5269] m`):** Fitted to stationary/slow frames of the white gripper faceplate center and bounding edges (`0.38 px` RMS), anchored vertically to the lifted block center (`0.111 m` below faceplate center).
+- **Block & table geometry:** Regular hexagonal prism, flat-to-flat width `36.0 mm`, height `39.5 mm`, mass `40 g` with analytical prism inertia, tabletop plane at `z = -5.25 mm` (COM at `14.5 mm`), fitted to lifted and frame-0 silhouettes.
+- **Finger geometry & friction:** Finger contact boxes (`27 mm` front-to-back, `13 mm` thick, `56 mm` tall, tips `15 mm` below TCP), table friction `0.35`, finger rubber friction `0.80`, calibrated against the multi-frame finger-pushing interaction in `dev/1` and centering nudges in `dev/2` and `dev/3`.
+- **Dev evaluation (`score.py`):** `dev/1`: `1.1 px` (vs `19.2`), `dev/2`: `1.8 px` (vs `27.3`), `dev/3`: `1.3 px` (vs `34.0`), overall skill **`0.948`** (~2.1 s/video without `--render`, ~5.4 s/video with `--render` on 1 CPU thread).
+
+## Known limitations and what is wrong with it
+- **Truth-mask reflection / highlight gap:** While the block sits on the table, ground-truth masks include ~4–5 px of glossy table reflection below the block and miss part of the sunlit top face, causing ~2–3 px static error on table frames (vs `0.6–1.0 px` once lifted).
+- **Robot–video timestamp jitter:** The real robot log exhibits small (~0.1–0.25 frame) asynchronous sampling jitter during fast motions, producing brief 1–2 px transient errors during rapid approach and lift.
+- **Pushing sensitivity to initial pose and geometry:** Grazing pushes (as in `dev/1`) are sensitive to sub-centimeter block position/yaw estimation and finger edge geometry (real fingers have slightly beveled aluminum fronts and softer rubber inner pads, approximated here by uniform rigid boxes with compliant MuJoCo contact).
+- **Fixed upright frame-0 prior and single-object model:** Frame-0 pose fitting assumes the block starts upright on the flat horizontal table; an initially toppled block or unmodeled arm-link collision with the block is not handled. The upper arm links above the wrist are visual-only approximations, not full xArm kinematics.

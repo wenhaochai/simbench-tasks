@@ -1,0 +1,9 @@
+# Tabletop grasp simulator
+
+The block is a 30 g free rigid body in MuJoCo. Its mesh is a hexagonal prism. The table, finger pads, knuckles and housing have collision geometry. A compliant drive on each piece of the hand follows the interpolated tool pose. The recorded opening sets the distance between the pads and their extension. MuJoCo integrates gravity and solves normal and frictional contact at steps of at most 1.5 ms. The same contacts produce sliding, turning, lifting and release.
+
+I fitted the perspective camera and timing using the housing edges in the development videos, then measured the finger motion and wrist and forearm outlines. I calibrated table elevation, pad dimensions and friction against the approach, push and lift. At startup the simulator fits the projected cap and side faces to the red block in the supplied first image. Position on the table, yaw, radius and height can vary, with size priors from the development images.
+
+Both views use the same body transforms and a depth-buffered software renderer. The first image supplies texture for the table, curtain and hand. The renderer computes shadows, blurred table reflections, occlusion, lens blur and chroma subsampling. Fine color detail around the initial block is reprojected in its local frame and fades as the illumination and viewing direction change. The mask uses visible red pixels in the rendered block region, including optical blur at its edges.
+
+The least certain quantities are the fingertip depth and contact compliance. A small error in either can change whether a grazing push leaves the block between the jaws. The model assumes an initially upright prism on a level table. The upper arm is reconstructed from its visible outlines and tool trajectory. Unseen parts of the backdrop, metal highlights and shadows are approximate in the novel view.
